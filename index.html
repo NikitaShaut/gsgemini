@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GATE SHIFT — Tactile Logic Puzzle</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Многослойный анимированный фон -->
+  <div class="bg-canvas">
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+    <div class="bg-grid"></div>
+  </div>
+
+  <div id="app">
+    <!-- ГЛАВНОЕ МЕНЮ -->
+    <section id="screen-menu" class="screen active">
+      <div class="menu-card glass-panel">
+        <div class="top-quick-bar">
+          <button id="btn-lang-quick" class="icon-pill" title="Language">EN</button>
+          <button id="btn-theme-quick" class="icon-pill" title="Theme">◐</button>
+          <button id="btn-sound-quick" class="icon-pill" title="Sound">🔊</button>
+        </div>
+
+        <div class="brand-logo">
+          <div class="logo-blocks">
+            <span class="lb c-coral"></span>
+            <span class="lb c-cyan"></span>
+            <span class="lb c-amber"></span>
+            <span class="lb c-emerald"></span>
+          </div>
+          <h1>GATE <span>SHIFT</span></h1>
+          <p class="subtitle" data-i18n="subtitle">Tactile Spatial Puzzle</p>
+        </div>
+
+        <div class="progress-badge">
+          <span data-i18n="currentStage">STAGE</span>
+          <strong id="menu-level-num">1</strong>
+          <span class="tier-tag" id="menu-tier-tag">NOVICE</span>
+        </div>
+
+        <div class="menu-actions">
+          <button id="btn-play" class="btn btn-primary btn-glow">
+            <span data-i18n="play">PLAY</span>
+          </button>
+          <div class="menu-row">
+            <button id="btn-achievements" class="btn btn-secondary">
+              <span class="btn-icon">🏆</span>
+              <span data-i18n="achievements">Achievements</span>
+            </button>
+            <button id="btn-settings" class="btn btn-secondary">
+              <span class="btn-icon">⚙️</span>
+              <span data-i18n="settings">Settings</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ИГРОВОЙ ЭКРАН -->
+    <section id="screen-game" class="screen">
+      <header class="hud-top glass-panel">
+        <button id="btn-back-menu" class="hud-btn" aria-label="Menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+
+        <div class="hud-stats">
+          <div class="stat-box">
+            <span class="stat-label" data-i18n="level">LEVEL</span>
+            <span class="stat-value" id="hud-level">1</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-box">
+            <span class="stat-label" data-i18n="time">TIME</span>
+            <span class="stat-value mono" id="hud-timer">01:30</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-box">
+            <span class="stat-label" data-i18n="moves">MOVES</span>
+            <span class="stat-value mono" id="hud-moves">0</span>
+          </div>
+        </div>
+
+        <button id="btn-restart" class="hud-btn" aria-label="Restart">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+      </header>
+
+      <main class="board-stage" id="board-stage">
+        <canvas id="game-canvas"></canvas>
+        <div id="tutorial-toast" class="tutorial-toast hidden">
+          <span id="tutorial-text">Drag colored blocks to matching gates</span>
+        </div>
+      </main>
+    </section>
+
+    <!-- МОДАЛЬНОЕ ОКНО: ПОБЕДА -->
+    <div id="modal-win" class="modal-overlay hidden">
+      <div class="modal-card glass-panel pop-in">
+        <div class="modal-badge win-badge">✦</div>
+        <h2 data-i18n="victoryTitle">STAGE CLEARED</h2>
+        <p class="modal-sub" id="win-subtitle">Flawless spatial routing!</p>
+
+        <div class="result-grid">
+          <div class="res-item">
+            <span data-i18n="timeLeft">Time Left</span>
+            <strong id="win-time">00:45</strong>
+          </div>
+          <div class="res-item">
+            <span data-i18n="moves">Moves</span>
+            <strong id="win-moves">12</strong>
+          </div>
+          <div class="res-item">
+            <span data-i18n="rating">Efficiency</span>
+            <strong id="win-stars">★★★</strong>
+          </div>
+        </div>
+
+        <button id="btn-next-level" class="btn btn-primary btn-glow">
+          <span data-i18n="nextLevel">NEXT STAGE</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: ПОРАЖЕНИЕ -->
+    <div id="modal-lose" class="modal-overlay hidden">
+      <div class="modal-card glass-panel pop-in">
+        <div class="modal-badge lose-badge">⌛</div>
+        <h2 data-i18n="defeatTitle">TIME EXPIRED</h2>
+        <p class="modal-sub" data-i18n="defeatSub">The gates have locked down.</p>
+
+        <div class="modal-actions-col">
+          <button id="btn-retry-level" class="btn btn-primary">
+            <span data-i18n="tryAgain">TRY AGAIN</span>
+          </button>
+          <button id="btn-lose-menu" class="btn btn-secondary">
+            <span data-i18n="mainMenu">MAIN MENU</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: НАСТРОЙКИ -->
+    <div id="modal-settings" class="modal-overlay hidden">
+      <div class="modal-card glass-panel pop-in">
+        <div class="modal-header">
+          <h2 data-i18n="settings">Settings</h2>
+          <button class="close-modal" data-close="modal-settings">✕</button>
+        </div>
+
+        <div class="settings-list">
+          <div class="setting-row">
+            <span data-i18n="language">Language</span>
+            <div class="segmented" id="seg-lang">
+              <button data-val="en" class="active">English</button>
+              <button data-val="ru">Русский</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <span data-i18n="theme">Theme</span>
+            <div class="segmented" id="seg-theme">
+              <button data-val="dark" class="active" data-i18n="dark">Dark</button>
+              <button data-val="light" data-i18n="light">Light</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <span data-i18n="soundEffects">Sound Effects</span>
+            <button id="toggle-sound" class="switch-btn on">
+              <span class="switch-knob"></span>
+            </button>
+          </div>
+
+          <div class="setting-row danger-row">
+            <span data-i18n="resetProgress">Reset Progress</span>
+            <button id="btn-reset-data" class="btn-danger-sm" data-i18n="reset">Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО: ДОСТИЖЕНИЯ -->
+    <div id="modal-achievements" class="modal-overlay hidden">
+      <div class="modal-card glass-panel modal-wide pop-in">
+        <div class="modal-header">
+          <h2 data-i18n="achievements">Achievements</h2>
+          <button class="close-modal" data-close="modal-achievements">✕</button>
+        </div>
+        <div id="achievements-list" class="achievements-grid"></div>
+      </div>
+    </div>
+
+    <!-- ВСПЛЫВАЮЩЕЕ УВЕДОМЛЕНИЕ О ДОСТИЖЕНИИ -->
+    <div id="achievement-popup" class="ach-toast hidden">
+      <div class="ach-toast-icon" id="ach-toast-icon">🏆</div>
+      <div class="ach-toast-body">
+        <span class="ach-toast-tag" data-i18n="achievementUnlocked">ACHIEVEMENT UNLOCKED</span>
+        <strong id="ach-toast-title">First Shift</strong>
+      </div>
+    </div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
